@@ -102,7 +102,7 @@ std::span<complex> process_forward_fft (HPSS_Processor& proc, std::span<const fl
 
     const auto fft_out = proc.arena->make_span<complex> (proc.fft_size / 2 + 1, 32);
     std::copy (reinterpret_cast<complex*> (proc.fft_io_data),
-               reinterpret_cast<complex*> (proc.fft_io_data) + proc.fft_size,
+               reinterpret_cast<complex*> (proc.fft_io_data) + proc.fft_size / 2,
                fft_out.data());
     fft_out.back() = fft_out.front().imag();
     fft_out.front() = fft_out.front().real();
@@ -137,9 +137,9 @@ std::span<float> compute_fft_magnitudes (HPSS_Processor& proc, std::span<const c
 
 std::span<float> process_inverse_fft (HPSS_Processor& proc, std::span<const complex> fft_data)
 {
-    std::copy (fft_data.begin(), fft_data.end(), reinterpret_cast<complex*> (proc.fft_io_data));
-    proc.fft_io_data[1] = proc.fft_io_data[proc.fft_size / 2];
-    proc.fft_io_data[proc.fft_size / 2] = 0.0f;
+    // The real FFT stores the (purely real) Nyquist bin in the imaginary slot of the DC bin.
+    std::copy (fft_data.begin(), fft_data.end() - 1, reinterpret_cast<complex*> (proc.fft_io_data));
+    proc.fft_io_data[1] = fft_data.back().real();
 
     chowdsp::fft::fft_transform (proc.fft_setup,
                                  proc.fft_io_data,
