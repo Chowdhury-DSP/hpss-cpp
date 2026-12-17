@@ -271,7 +271,7 @@ std::span<complex> apply_spectral_mask (HPSS_Processor& proc, std::span<const co
 }
 
 std::span<float> overlap_add (HPSS_Processor& proc,
-                              std::span<float> window,
+                              std::span<const float> window,
                               std::span<float> leftover_windows,
                               int& leftover_idx)
 {

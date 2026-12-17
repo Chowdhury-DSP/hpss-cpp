@@ -164,8 +164,12 @@ std::span<complex> apply_spectral_mask (HPSS_Processor& proc, std::span<const co
  * Computes overlap-add processing for consecutive windows.
  *
  * @param window A span[proc.window_size] of audio data.
- * @param last_half_window A span[proc.window_size / 2] of audio data (e.g. proc.last_harmonic_half_window).
+ * @param leftover_windows Storage for the overlapping tails of previous windows (e.g. proc.leftover_windows_harm).
+ * @param leftover_idx The read/write index into leftover_windows (e.g. proc.leftover_idx_harm).
  * @return A span[proc.hop_size] of audio data.
  */
-std::span<float> overlap_add (HPSS_Processor& proc, std::span<const float> window, std::span<float> last_half_window);
+std::span<float> overlap_add (HPSS_Processor& proc,
+                              std::span<const float> window,
+                              std::span<float> leftover_windows,
+                              int& leftover_idx);
 }
